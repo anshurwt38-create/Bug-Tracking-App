@@ -1,4 +1,5 @@
 
+import { createBug } from "../Services/Api";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./CreateBug.css";
@@ -28,16 +29,17 @@ function CreateBug() {
     }));
   };
 
-  const handleSubmit = (e) => {
+      const handleSubmit = async (e) => {
     e.preventDefault();
-
-    console.log("New Bug:", formData);
-
-    alert("Bug created successfully!");
-
-    navigate("/bugs");
+    console.log("Sending:", formData);
+    try {
+      await createBug(formData);
+      alert("Bug created successfully!");
+      navigate("/bugs");
+    } catch (error) {
+      alert(error.message);
+    }
   };
-
   const handleReset = () => {
     setFormData({
       title: "",
@@ -215,10 +217,12 @@ function CreateBug() {
           </button>
 
           <button type="submit" className="submit-bug-btn">
+            {/* console.log("Sending:", formData); */}
             Create Bug
           </button>
         </div>
 
+            
       </form>
     </div>
   );

@@ -37,7 +37,7 @@ function Sidebar() {
     { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
     { name: "All Bugs", path: "/bugs", icon: Bug },
     { name: "My Bugs", path: "/mybugs", icon: UserCheck },
-    { name: "Create Bug", path: "/bugs/create", icon: PlusCircle },
+    { name: "Create Bug", path: "/dashboard/bugs/create", icon: PlusCircle },
     { name: "Projects", path: "/projects", icon: FolderKanban },
     { name: "Users", path: "/users", icon: Users },
     { name: "Reports", path: "/reports", icon: ChartColumn },
