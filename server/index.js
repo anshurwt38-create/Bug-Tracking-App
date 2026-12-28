@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import db from './db.js';
 
@@ -74,4 +75,10 @@ app.delete('/api/bugs/:id', (req, res) => {
   res.status(204).end();
 });
 
-app.listen(3001, () => console.log('API running on http://localhost:3001'));
+
+const dist = fileURLToPath(new URL('../dist', import.meta.url));
+app.use(express.static(dist));
+app.get('/{*splat}', (req, res) => res.sendFile('index.html', { root: dist }));
+
+const PORT = process.env.PORT || 3001;
+app.listen(PORT, () => console.log(`Running on port ${PORT}`));
