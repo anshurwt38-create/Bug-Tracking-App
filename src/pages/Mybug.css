@@ -1,0 +1,161 @@
+
+.my-bugs-page {
+  padding: 10px;
+  color: #1e293b;
+}
+
+.my-bugs-heading {
+  margin-bottom: 25px;
+}
+
+.my-bugs-heading h1 {
+  font-size: 28px;
+  margin: 0 0 8px;
+}
+
+.my-bugs-heading p {
+  color: #64748b;
+  margin: 0;
+}
+
+.my-bugs-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.my-stat-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+.my-stat-card span {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.my-stat-card h2 {
+  font-size: 28px;
+  margin-bottom: 0;
+}
+
+.my-bugs-container {
+  background: white;
+  border: 1px solid #e2e8f0;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.my-bugs-filters {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.my-bugs-filters input,
+.my-bugs-filters select,
+.my-bugs-table-wrapper select {
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: white;
+}
+
+.my-bugs-filters input {
+  flex: 1;
+}
+
+.my-bugs-table-wrapper {
+  overflow-x: auto;
+}
+
+.my-bugs-table-wrapper table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+}
+
+.my-bugs-table-wrapper th,
+.my-bugs-table-wrapper td {
+  padding: 15px 12px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+}
+
+.my-bugs-table-wrapper th {
+  color: #64748b;
+  background: #f8fafc;
+}
+
+.my-priority,
+.my-status {
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.my-priority.critical {
+  background: #fecaca;
+  color: #991b1b;
+}
+
+.my-priority.high {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.my-priority.medium {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.my-priority.low {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.my-status.open {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.my-status.in-progress {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.my-status.testing {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+.my-status.resolved {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.empty-message {
+  text-align: center !important;
+  padding: 30px !important;
+  color: #64748b;
+}
+
+@media (max-width: 800px) {
+  .my-bugs-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .my-bugs-filters {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 500px) {
+  .my-bugs-stats {
+    grid-template-columns: 1fr;
+  }
+}

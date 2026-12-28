@@ -1,0 +1,28 @@
+.details-page {
+  padding: 25px;
+}
+
+.details-page form {
+  display: flex;
+  gap: 10px;
+}
+
+.details-page input,
+.details-page button {
+  padding: 10px 15px;
+  border-radius: 6px;
+}
+
+.details-page button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.details-card {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+}
