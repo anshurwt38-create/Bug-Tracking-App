@@ -3,13 +3,14 @@ import express from 'express';
 import db from './db.js';
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: '2mb' }));
 
 const STATUSES = ['Open', 'In Progress', 'Testing', 'Resolved'];
 
 // Database row -> the shape your React pages already use
-const toBug = (row) => ({
+const toBug = ({ screenshot, ...row }) => ({
   ...row,
+  hasScreenshot: Boolean(screenshot || row.hasScreenshot),
   id: `BUG-${100 + row.id}`,
   assigned: row.assignedTo || 'Unassigned',
   date: new Date(row.createdAt.replace(' ', 'T') + 'Z').toLocaleDateString('en-GB', {
@@ -23,14 +24,18 @@ const findRow = async (id) =>
   (await db.execute({ sql: 'SELECT * FROM bugs WHERE id = ?', args: [id] })).rows[0];
 
 app.get('/api/bugs', async (req, res) => {
-  const { rows } = await db.execute('SELECT * FROM bugs ORDER BY id DESC');
+  const { rows } = await db.execute(`
+    SELECT id, title, project, description, priority, severity, status, assignedTo,
+      environment, stepsToReproduce, expectedResult, actualResult, createdAt,
+      screenshot IS NOT NULL AND screenshot != '' AS hasScreenshot
+    FROM bugs ORDER BY id DESC`);
   res.json(rows.map(toBug));
 });
 
 app.get('/api/bugs/:id', async (req, res) => {
   const row = await findRow(toRowId(req.params.id));
   if (!row) return res.status(404).json({ error: 'Bug not found' });
-  res.json(toBug(row));
+  res.json({ ...toBug(row), screenshot: row.screenshot });
 });
 
 app.post('/api/bugs', async (req, res) => {
@@ -39,11 +44,16 @@ app.post('/api/bugs', async (req, res) => {
     return res.status(400).json({ error: 'Title, project and description are required' });
   }
 
+  const screenshot = body.screenshot || '';
+  if (screenshot && !screenshot.startsWith('data:image/')) {
+    return res.status(400).json({ error: 'Screenshot must be an image' });
+  }
+
   const result = await db.execute({ sql: `
     INSERT INTO bugs (title, project, description, priority, severity,
-      assignedTo, environment, stepsToReproduce, expectedResult, actualResult)
+      assignedTo, environment, stepsToReproduce, expectedResult, actualResult, screenshot)
     VALUES (@title, @project, @description, @priority, @severity,
-      @assignedTo, @environment, @stepsToReproduce, @expectedResult, @actualResult)
+      @assignedTo, @environment, @stepsToReproduce, @expectedResult, @actualResult, @screenshot)
   `, args: {
     title: body.title.trim(),
     project: body.project,
@@ -55,6 +65,7 @@ app.post('/api/bugs', async (req, res) => {
     stepsToReproduce: body.stepsToReproduce || '',
     expectedResult: body.expectedResult || '',
     actualResult: body.actualResult || '',
+    screenshot,
   } });
 
   res.status(201).json(toBug(await findRow(Number(result.lastInsertRowid))));

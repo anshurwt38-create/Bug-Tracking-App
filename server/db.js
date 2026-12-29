@@ -24,4 +24,10 @@ await db.execute(`
   )
 `);
 
+// Purani table me screenshot column jodo
+const { rows: columns } = await db.execute('PRAGMA table_info(bugs)');
+if (!columns.some((c) => c.name === 'screenshot')) {
+  await db.execute('ALTER TABLE bugs ADD COLUMN screenshot TEXT');
+}
+
 export default db;
