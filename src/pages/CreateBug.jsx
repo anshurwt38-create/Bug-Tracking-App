@@ -2,6 +2,7 @@
 import { createBug } from "../Services/Api";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { validateBug } from "../validateBug";
 import "./CreateBug.css";
 
 function CreateBug() {
@@ -32,6 +33,11 @@ function CreateBug() {
       const handleSubmit = async (e) => {
     e.preventDefault();
     console.log("Sending:", formData);
+    const validationError = validateBug(formData);
+    if (validationError) {
+      alert(validationError);
+      return;
+    }
     try {
       await createBug(formData);
       alert("Bug created successfully!");
