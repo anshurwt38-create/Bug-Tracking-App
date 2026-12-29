@@ -19,7 +19,35 @@ function CreateBug() {
     stepsToReproduce: "",
     expectedResult: "",
     actualResult: "",
+    screenshot: "",
   });
+
+  // Image ko chhota karke text (data URL) me badalta hai
+  const handleScreenshot = async (e) => {
+    const input = e.target;
+    const file = input.files[0];
+    let screenshot = "";
+
+    if (file) {
+      try {
+        const image = await createImageBitmap(file);
+        const scale = Math.min(1, 1280 / Math.max(image.width, image.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(image.width * scale);
+        canvas.height = Math.round(image.height * scale);
+        const context = canvas.getContext("2d");
+        context.fillStyle = "white";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        screenshot = canvas.toDataURL("image/jpeg", 0.7);
+      } catch {
+        alert("Please choose a PNG or JPG image.");
+        input.value = "";
+      }
+    }
+
+    setFormData((previous) => ({ ...previous, screenshot }));
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -32,7 +60,6 @@ function CreateBug() {
 
       const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Sending:", formData);
     const validationError = validateBug(formData);
     if (validationError) {
       alert(validationError);
@@ -58,7 +85,9 @@ function CreateBug() {
       stepsToReproduce: "",
       expectedResult: "",
       actualResult: "",
+      screenshot: "",
     });
+    document.getElementById("screenshot").value = "";
   };
 
   return (
@@ -210,6 +239,27 @@ function CreateBug() {
               onChange={handleChange}
               required
             />
+          </div>
+        </div>
+
+        <div className="form-section">
+          <h2>Screenshot</h2>
+
+          <div className="form-group">
+            <label htmlFor="screenshot">Upload Screenshot (optional)</label>
+            <input
+              id="screenshot"
+              type="file"
+              accept="image/*"
+              onChange={handleScreenshot}
+            />
+            {formData.screenshot && (
+              <img
+                src={formData.screenshot}
+                alt="Screenshot preview"
+                style={{ maxWidth: "300px", borderRadius: "8px" }}
+              />
+            )}
           </div>
         </div>
 

@@ -242,7 +242,7 @@
 // export default Bugs;
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { getBugs, updateStatus, removeBug } from "../Services/Api";
+import { getBugs, getBug, updateStatus, removeBug } from "../Services/Api";
 import "./Bugs.css";
 
 const STATUSES = ["Open", "In Progress", "Testing", "Resolved"];
@@ -251,6 +251,7 @@ const PRIORITIES = ["Critical", "High", "Medium", "Low"];
 function Bugs() {
   const navigate = useNavigate();
   const [bugs, setBugs] = useState([]);
+  const [image, setImage] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [priorityFilter, setPriorityFilter] = useState("All");
@@ -287,6 +288,15 @@ function Bugs() {
     }
   };
 
+  const showScreenshot = async (id) => {
+    try {
+      const bug = await getBug(id);
+      setImage(bug.screenshot);
+    } catch (error) {
+      alert(error.message);
+    }
+  };
+
   const count = (status) => bugs.filter((b) => b.status === status).length;
 
   return (
@@ -300,6 +310,19 @@ function Bugs() {
           + Create Bug
         </button>
       </div>
+
+      {image && (
+        <div
+          onClick={() => setImage("")}
+          style={{
+            position: "fixed", inset: 0, zIndex: 1000, padding: "20px",
+            background: "rgba(0,0,0,0.8)", display: "flex",
+            alignItems: "center", justifyContent: "center",
+          }}
+        >
+          <img src={image} alt="Bug screenshot" style={{ maxWidth: "100%", maxHeight: "100%" }} />
+        </div>
+      )}
 
       <div className="bug-stats">
         <div className="bug-stat-card"><span>Total Bugs</span><h2>{bugs.length}</h2></div>
@@ -340,7 +363,14 @@ function Bugs() {
                 filteredBugs.map((bug) => (
                   <tr key={bug.id}>
                     <td>{bug.id}</td>
-                    <td>{bug.title}</td>
+                    <td>
+                      {bug.title}
+                      {bug.hasScreenshot && (
+                        <button type="button" onClick={() => showScreenshot(bug.id)}>
+                          View screenshot
+                        </button>
+                      )}
+                    </td>
                     <td>{bug.project}</td>
                     <td>{bug.assigned}</td>
                     <td>
