@@ -1,10 +1,12 @@
-import Database from 'better-sqlite3';
-import { fileURLToPath } from 'node:url';
+import { createClient } from '@libsql/client';
 
-// The database file is created automatically inside the server folder
-const db = new Database(fileURLToPath(new URL('./app.db', import.meta.url)));
+// Turso keys na hon to local file use hogi
+const db = createClient({
+  url: process.env.TURSO_DATABASE_URL || new URL('./app.db', import.meta.url).href,
+  authToken: process.env.TURSO_AUTH_TOKEN,
+});
 
-db.exec(`
+await db.execute(`
   CREATE TABLE IF NOT EXISTS bugs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,

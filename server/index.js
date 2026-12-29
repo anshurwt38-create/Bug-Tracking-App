@@ -19,31 +19,32 @@ const toBug = (row) => ({
 
 // "BUG-101" -> 1
 const toRowId = (bugId) => Number(bugId.replace('BUG-', '')) - 100;
-const findRow = (id) => db.prepare('SELECT * FROM bugs WHERE id = ?').get(id);
+const findRow = async (id) =>
+  (await db.execute({ sql: 'SELECT * FROM bugs WHERE id = ?', args: [id] })).rows[0];
 
-app.get('/api/bugs', (req, res) => {
-  const rows = db.prepare('SELECT * FROM bugs ORDER BY id DESC').all();
+app.get('/api/bugs', async (req, res) => {
+  const { rows } = await db.execute('SELECT * FROM bugs ORDER BY id DESC');
   res.json(rows.map(toBug));
 });
 
-app.get('/api/bugs/:id', (req, res) => {
-  const row = findRow(toRowId(req.params.id));
+app.get('/api/bugs/:id', async (req, res) => {
+  const row = await findRow(toRowId(req.params.id));
   if (!row) return res.status(404).json({ error: 'Bug not found' });
   res.json(toBug(row));
 });
 
-app.post('/api/bugs', (req, res) => {
+app.post('/api/bugs', async (req, res) => {
   const body = req.body ?? {};
   if (!body.title?.trim() || !body.project || !body.description?.trim()) {
     return res.status(400).json({ error: 'Title, project and description are required' });
   }
 
-  const result = db.prepare(`
+  const result = await db.execute({ sql: `
     INSERT INTO bugs (title, project, description, priority, severity,
       assignedTo, environment, stepsToReproduce, expectedResult, actualResult)
     VALUES (@title, @project, @description, @priority, @severity,
       @assignedTo, @environment, @stepsToReproduce, @expectedResult, @actualResult)
-  `).run({
+  `, args: {
     title: body.title.trim(),
     project: body.project,
     description: body.description,
@@ -54,24 +55,24 @@ app.post('/api/bugs', (req, res) => {
     stepsToReproduce: body.stepsToReproduce || '',
     expectedResult: body.expectedResult || '',
     actualResult: body.actualResult || '',
-  });
+  } });
 
-  res.status(201).json(toBug(findRow(result.lastInsertRowid)));
+  res.status(201).json(toBug(await findRow(Number(result.lastInsertRowid))));
 });
 
-app.patch('/api/bugs/:id', (req, res) => {
+app.patch('/api/bugs/:id', async (req, res) => {
   const { status } = req.body ?? {};
   if (!STATUSES.includes(status)) return res.status(400).json({ error: 'Invalid status' });
 
   const id = toRowId(req.params.id);
-  const result = db.prepare('UPDATE bugs SET status = ? WHERE id = ?').run(status, id);
-  if (!result.changes) return res.status(404).json({ error: 'Bug not found' });
-  res.json(toBug(findRow(id)));
+  const result = await db.execute({ sql: 'UPDATE bugs SET status = ? WHERE id = ?', args: [status, id] });
+  if (!result.rowsAffected) return res.status(404).json({ error: 'Bug not found' });
+  res.json(toBug(await findRow(id)));
 });
 
-app.delete('/api/bugs/:id', (req, res) => {
-  const result = db.prepare('DELETE FROM bugs WHERE id = ?').run(toRowId(req.params.id));
-  if (!result.changes) return res.status(404).json({ error: 'Bug not found' });
+app.delete('/api/bugs/:id', async (req, res) => {
+  const result = await db.execute({ sql: 'DELETE FROM bugs WHERE id = ?', args: [toRowId(req.params.id)] });
+  if (!result.rowsAffected) return res.status(404).json({ error: 'Bug not found' });
   res.status(204).end();
 });
 
